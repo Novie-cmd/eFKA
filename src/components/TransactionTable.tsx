@@ -37,15 +37,15 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({ selectedOPD,
         </div>
       </div>
 
-      <div className="glass-panel overflow-hidden">
-        <table className="w-full text-left border-collapse">
+      <div className="glass-panel overflow-x-auto">
+        <table className="w-full text-left border-collapse min-w-[1000px]">
           <thead>
             <tr className="bg-white/5 border-b border-white/10">
               <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Tanggal / Deskripsi</th>
-              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Kategori</th>
+              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">SKPD / Program</th>
               <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-right">Jumlah (Rp)</th>
               <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-center">Tipe</th>
-              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-center">Detail</th>
+              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-center">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -63,14 +63,19 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({ selectedOPD,
                   <td className="px-6 py-5">
                     <div>
                       <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors">{tx.description}</p>
-                      <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider">{tx.date} • {opd?.name}</p>
+                      <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider">{tx.date}</p>
                     </div>
                   </td>
                   <td className="px-6 py-5">
-                    <span className="text-xs text-white/70 font-medium">{tx.category}</span>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-xs text-white/70 font-bold">{opd?.name || 'UMUM'}</p>
+                      <p className="text-[9px] text-[#00f2fe] font-mono opacity-60 uppercase tracking-tighter truncate max-w-[200px]" title={tx.category}>
+                        {tx.category}
+                      </p>
+                    </div>
                   </td>
                   <td className={cn(
-                    "px-6 py-5 text-right font-mono text-xs font-bold",
+                    "px-6 py-5 text-right font-mono text-xs font-bold whitespace-nowrap",
                     tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'
                   )}>
                     {tx.type === 'income' ? '+' : '-'}{formatCurrency(tx.amount)}
@@ -82,11 +87,11 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({ selectedOPD,
                         ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" 
                         : "bg-rose-500/10 border-rose-500/30 text-rose-400"
                     )}>
-                      {tx.type === 'income' ? 'In' : 'Out'}
+                      {tx.type === 'income' ? 'Income' : 'Realized'}
                     </span>
                   </td>
                   <td className="px-6 py-5 text-center">
-                    <button className="p-2 text-white/20 hover:text-[#00f2fe] hover:bg-white/10 rounded-lg transition-all">
+                    <button className="p-2 text-white/20 hover:text-[#00f2fe] hover:bg-white/10 rounded-lg transition-all border border-transparent hover:border-white/10">
                       <ArrowRight size={18} />
                     </button>
                   </td>

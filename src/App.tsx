@@ -10,7 +10,7 @@ import { Dashboard } from './components/Dashboard';
 import { BudgetTable } from './components/BudgetTable';
 import { TransactionTable } from './components/TransactionTable';
 import { View, Budget, Transaction } from './types';
-import { MOCK_BUDGETS, MOCK_TRANSACTIONS } from './constants';
+import { MOCK_BUDGETS, MOCK_TRANSACTIONS, OPDS } from './constants';
 import { AnimatePresence, motion } from 'motion/react';
 
 export default function App() {
@@ -31,38 +31,46 @@ export default function App() {
   };
 
   const handleImportBudgets = (data: any[]) => {
-    const mappedData: Budget[] = data.map((item, idx) => ({
-      id: `imp-b-${Date.now()}-${idx}`,
-      opdId: item['Kode SKPD'] || 'all',
-      // If we have detailed names, use Sub Kegiatan as primary category label
-      category: item['Nama Sub Kegiatan'] || item['Nama Kegiatan'] || item['Nama Program'] || item['category'] || 'Belanja',
-      total: Number(item['Jumlah']) || Number(item['total']) || 0,
-      realized: Number(item['realized']) || 0,
-      year: 2026,
-      skpdCode: item['Kode SKPD'],
-      skpdName: item['Nama SKPD'],
-      programCode: item['Kode Program'],
-      programName: item['Nama Program'],
-      kegiatanCode: item['Kode Kegiatan'],
-      kegiatanName: item['Nama Kegiatan'],
-      subKegiatanCode: item['Kode Sub Kegiatan'],
-      subKegiatanName: item['Nama Sub Kegiatan'],
-      rekeningCode: item['Kode Rekening'],
-      rekeningName: item['Nama Rekening'],
-    }));
+    const mappedData: Budget[] = data.map((item, idx) => {
+      // Find OPD ID by code from Excel
+      const opdMatch = OPDS.find(o => o.code === item['Kode SKPD']);
+      
+      return {
+        id: `imp-b-${Date.now()}-${idx}`,
+        opdId: opdMatch ? opdMatch.id : (item['Kode SKPD'] || 'all'),
+        category: item['Nama Sub Kegiatan'] || item['Nama Kegiatan'] || item['Nama Program'] || item['category'] || 'Belanja',
+        total: Number(item['Jumlah']) || Number(item['total']) || 0,
+        realized: Number(item['realized']) || 0,
+        year: 2026,
+        skpdCode: item['Kode SKPD'],
+        skpdName: item['Nama SKPD'],
+        programCode: item['Kode Program'],
+        programName: item['Nama Program'],
+        kegiatanCode: item['Kode Kegiatan'],
+        kegiatanName: item['Nama Kegiatan'],
+        subKegiatanCode: item['Kode Sub Kegiatan'],
+        subKegiatanName: item['Nama Sub Kegiatan'],
+        rekeningCode: item['Kode Rekening'],
+        rekeningName: item['Nama Rekening'],
+      };
+    });
     setBudgets(prev => [...mappedData, ...prev]);
   };
 
   const handleImportTransactions = (data: any[]) => {
-    const mappedData: Transaction[] = data.map((item, idx) => ({
-      id: `imp-t-${Date.now()}-${idx}`,
-      opdId: item['Kode SKPD'] || item['opdId'] || 'all',
-      date: item['Tanggal'] || item['date'] || new Date().toISOString().split('T')[0],
-      description: item['Nama Rekening'] || item['Nama Sub Kegiatan'] || item['description'] || 'Transaksi Baru',
-      amount: Number(item['Jumlah']) || Number(item['amount']) || 0,
-      type: item['tipe'] === 'income' ? 'income' : 'expense',
-      category: item['Nama Rekening'] || item['category'] || 'Umum'
-    }));
+    const mappedData: Transaction[] = data.map((item, idx) => {
+      const opdMatch = OPDS.find(o => o.code === item['Kode SKPD']);
+      
+      return {
+        id: `imp-t-${Date.now()}-${idx}`,
+        opdId: opdMatch ? opdMatch.id : (item['Kode SKPD'] || item['opdId'] || 'all'),
+        date: item['Tanggal'] || item['date'] || new Date().toISOString().split('T')[0],
+        description: item['Nama Rekening'] || item['Nama Sub Kegiatan'] || item['description'] || 'Transaksi Baru',
+        amount: Number(item['Jumlah']) || Number(item['amount']) || 0,
+        type: item['tipe'] === 'income' ? 'income' : 'expense',
+        category: item['Nama Rekening'] || item['category'] || 'Umum'
+      };
+    });
     setTransactions(prev => [...mappedData, ...prev]);
   };
 

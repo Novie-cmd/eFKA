@@ -37,15 +37,15 @@ export const BudgetTable: React.FC<BudgetTableProps> = ({ selectedOPD, budgets, 
         </div>
       </div>
 
-      <div className="glass-panel overflow-hidden">
-        <table className="w-full text-left border-collapse">
+      <div className="glass-panel overflow-x-auto">
+        <table className="w-full text-left border-collapse min-w-[1000px]">
           <thead>
             <tr className="bg-white/5 border-b border-white/10">
-              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Kode Program / Nama Kegiatan</th>
-              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-right">Pagu (Rp)</th>
+              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Klasifikasi / Rekening</th>
+              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Program & Sub Kegiatan</th>
+              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-right">Pagu Anggaran</th>
               <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-right">Realisasi</th>
-              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Status</th>
-              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-center">Detail</th>
+              <th className="px-6 py-5 text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] text-center">Status</th>
             </tr>
           </thead>
           <tbody>
@@ -61,37 +61,47 @@ export const BudgetTable: React.FC<BudgetTableProps> = ({ selectedOPD, budgets, 
                   transition={{ delay: idx * 0.05 }}
                   className="group hover:bg-white/5 transition-all border-b border-white/5 last:border-0"
                 >
-                  <td className="px-6 py-5">
-                    <div className="flex flex-col gap-1">
-                      {budget.rekeningName ? (
-                        <>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-mono text-[#00f2fe] bg-[#00f2fe]/10 px-1.5 py-0.5 rounded border border-[#00f2fe]/20">
-                              {budget.rekeningCode}
-                            </span>
-                            <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors">
-                              {budget.rekeningName}
-                            </p>
-                          </div>
-                          <p className="text-[9px] text-white/40 font-bold uppercase tracking-wider ml-1">
-                            {budget.subKegiatanName || budget.category}
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors">{budget.category}</p>
-                          <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider">{opd?.name} ({opd?.code})</p>
-                        </>
-                      )}
+                  <td className="px-6 py-5 min-w-[300px]">
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-[#00f2fe] bg-[#00f2fe]/10 px-1.5 py-0.5 rounded border border-[#00f2fe]/20">
+                          {budget.rekeningCode || budget.skpdCode || 'NO CODE'}
+                        </span>
+                        <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors truncate max-w-[200px]" title={budget.rekeningName || budget.category}>
+                          {budget.rekeningName || budget.category}
+                        </p>
+                      </div>
+                      <p className="text-[9px] text-white/40 font-bold uppercase tracking-wider">
+                        {budget.skpdName || opd?.name}
+                      </p>
+                    </div>
+                  </td>
+                  <td className="px-6 py-5 min-w-[300px]">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-[#00f2fe]/70 font-mono">Prog:</span>
+                        <p className="text-[11px] text-white/80 font-medium truncate max-w-[200px]" title={budget.programName}>
+                          {budget.programName || '-'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-[#00f2fe]/70 font-mono">Sub:</span>
+                        <p className="text-[11px] text-white/60 font-medium truncate max-w-[200px]" title={budget.subKegiatanName}>
+                          {budget.subKegiatanName || '-'}
+                        </p>
+                      </div>
                     </div>
                   </td>
                   <td className="px-6 py-5 text-right font-mono text-xs text-white/80 font-bold whitespace-nowrap">
                     {formatCurrency(budget.total)}
                   </td>
                   <td className="px-6 py-5 text-right">
-                    <div className="flex flex-col items-end gap-1.5 min-w-[120px]">
-                      <span className="font-mono text-xs text-[#00f2fe] font-bold">{percentage.toFixed(1)}%</span>
-                      <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+                    <div className="flex flex-col items-end gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-[#00f2fe] font-bold">{percentage.toFixed(1)}%</span>
+                        <span className="text-[10px] text-white/30 font-mono">({formatCurrency(budget.realized)})</span>
+                      </div>
+                      <div className="h-1 w-[120px] bg-white/5 rounded-full overflow-hidden border border-white/5">
                         <motion.div 
                           initial={{ width: 0 }}
                           animate={{ width: `${percentage}%` }}
@@ -100,15 +110,13 @@ export const BudgetTable: React.FC<BudgetTableProps> = ({ selectedOPD, budgets, 
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-5">
-                    <span className="inline-flex items-center px-4 py-1 text-[9px] font-extrabold text-[#00f2fe] bg-[#00f2fe]/10 border border-[#00f2fe]/40 rounded-full uppercase tracking-tighter whitespace-nowrap">
-                      {budget.rekeningCode ? 'Rekening' : 'Program'}
-                    </span>
-                  </td>
                   <td className="px-6 py-5 text-center">
-                    <button className="p-2 text-white/20 hover:text-[#00f2fe] hover:bg-white/10 rounded-lg transition-all border border-transparent hover:border-white/10">
-                      <ArrowRight size={18} />
-                    </button>
+                    <span className={cn(
+                      "inline-flex items-center px-4 py-1 text-[9px] font-extrabold rounded-full uppercase tracking-tighter whitespace-nowrap",
+                      percentage > 90 ? "text-emerald-400 bg-emerald-400/10 border border-emerald-400/40" : "text-[#00f2fe] bg-[#00f2fe]/10 border border-[#00f2fe]/40"
+                    )}>
+                      {percentage >= 100 ? 'Selesai' : percentage > 0 ? 'Proses' : 'Belum'}
+                    </span>
                   </td>
                 </motion.tr>
               );
