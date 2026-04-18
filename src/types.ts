@@ -16,6 +16,17 @@ export interface Budget {
   total: number;
   realized: number;
   year: number;
+  // Detailed fields
+  skpdCode?: string;
+  skpdName?: string;
+  programCode?: string;
+  programName?: string;
+  kegiatanCode?: string;
+  kegiatanName?: string;
+  subKegiatanCode?: string;
+  subKegiatanName?: string;
+  rekeningCode?: string;
+  rekeningName?: string;
 }
 
 export interface Transaction {

@@ -62,18 +62,36 @@ export const BudgetTable: React.FC<BudgetTableProps> = ({ selectedOPD, budgets, 
                   className="group hover:bg-white/5 transition-all border-b border-white/5 last:border-0"
                 >
                   <td className="px-6 py-5">
-                    <div>
-                      <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors">{budget.category}</p>
-                      <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider">{opd?.name} ({opd?.code})</p>
+                    <div className="flex flex-col gap-1">
+                      {budget.rekeningName ? (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-mono text-[#00f2fe] bg-[#00f2fe]/10 px-1.5 py-0.5 rounded border border-[#00f2fe]/20">
+                              {budget.rekeningCode}
+                            </span>
+                            <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors">
+                              {budget.rekeningName}
+                            </p>
+                          </div>
+                          <p className="text-[9px] text-white/40 font-bold uppercase tracking-wider ml-1">
+                            {budget.subKegiatanName || budget.category}
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm font-bold text-white group-hover:text-[#00f2fe] transition-colors">{budget.category}</p>
+                          <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider">{opd?.name} ({opd?.code})</p>
+                        </>
+                      )}
                     </div>
                   </td>
-                  <td className="px-6 py-5 text-right font-mono text-xs text-white/80 font-bold">
+                  <td className="px-6 py-5 text-right font-mono text-xs text-white/80 font-bold whitespace-nowrap">
                     {formatCurrency(budget.total)}
                   </td>
                   <td className="px-6 py-5 text-right">
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex flex-col items-end gap-1.5 min-w-[120px]">
                       <span className="font-mono text-xs text-[#00f2fe] font-bold">{percentage.toFixed(1)}%</span>
-                      <div className="h-1.5 w-[100px] bg-white/5 rounded-full overflow-hidden border border-white/5">
+                      <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
                         <motion.div 
                           initial={{ width: 0 }}
                           animate={{ width: `${percentage}%` }}
@@ -83,8 +101,8 @@ export const BudgetTable: React.FC<BudgetTableProps> = ({ selectedOPD, budgets, 
                     </div>
                   </td>
                   <td className="px-6 py-5">
-                    <span className="inline-flex items-center px-4 py-1 text-[9px] font-extrabold text-[#00f2fe] bg-[#00f2fe]/10 border border-[#00f2fe]/40 rounded-full uppercase tracking-tighter">
-                      Aktif
+                    <span className="inline-flex items-center px-4 py-1 text-[9px] font-extrabold text-[#00f2fe] bg-[#00f2fe]/10 border border-[#00f2fe]/40 rounded-full uppercase tracking-tighter whitespace-nowrap">
+                      {budget.rekeningCode ? 'Rekening' : 'Program'}
                     </span>
                   </td>
                   <td className="px-6 py-5 text-center">
